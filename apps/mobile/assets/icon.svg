@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" rx="230" fill="#16a34a"/>
+  <path d="M230 310 C230 268 264 236 306 236 L718 236 C760 236 794 268 794 310 L794 582 C794 624 760 656 718 656 L380 656 L290 748 L290 656 L306 656 C264 656 230 624 230 582 Z"
+        fill="white" opacity="0.95"/>
+  <text x="512" y="526"
+        font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif"
+        font-size="240"
+        font-weight="800"
+        fill="#16a34a"
+        text-anchor="middle"
+        dominant-baseline="middle">M</text>
+</svg>
