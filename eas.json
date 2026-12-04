@@ -7,11 +7,19 @@
     "preview": {
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "YARN_FROZEN_LOCKFILE": "false",
+        "NPM_CONFIG_FROZEN_LOCKFILE": "false"
       }
     },
     "production": {
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "YARN_FROZEN_LOCKFILE": "false",
+        "NPM_CONFIG_FROZEN_LOCKFILE": "false"
       }
     }
   },

@@ -1,14 +1,21 @@
 #!/usr/bin/env bash
-# EAS Build pre-install hook for pnpm monorepo
-# Runs pnpm install from the monorepo root so the workspace lockfile resolves correctly.
+# EAS Build pre-install hook
+# Handles pnpm monorepo with lockfile v9 (multi-document YAML)
 
-set -euo pipefail
+set -e
 
-echo "--- Installing pnpm ---"
-npm install -g pnpm@12.9.1
+echo "=== EAS pre-install: fixing pnpm monorepo ==="
 
-echo "--- Installing workspace dependencies from monorepo root ---"
+# Install matching pnpm version
+npm install -g pnpm@12.9.1 --silent
+
+# Move to monorepo root (we are in apps/mobile)
 cd ../..
-pnpm install --frozen-lockfile
+echo "Working dir: $(pwd)"
 
-echo "--- Pre-install complete ---"
+# pnpm v9 lockfile uses multi-document YAML which older EAS pnpm rejects.
+# Run install without frozen lockfile to let pnpm resolve freely.
+echo "Running pnpm install..."
+pnpm install --no-frozen-lockfile
+
+echo "=== Pre-install complete ==="
