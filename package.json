@@ -2,6 +2,7 @@
   "name": "sms-app",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@12.9.1",
   "scripts": {
     "dev": "pnpm run dev:web",
     "dev:web": "pnpm --filter web dev",
