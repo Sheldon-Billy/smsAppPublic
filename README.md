@@ -110,10 +110,19 @@ Runs the core package unit tests (Jest + ts-jest). 16 tests covering:
 ## Building for Android
 
 ```bash
-pnpm build:android
+cd apps/mobile
+pnpm exec eas build --platform android --profile production
 ```
 
-Requires EAS CLI and an Expo account. Configure `eas.json` before running.
+This is a pnpm monorepo, so EAS commands must run from `apps/mobile` (the Expo app root). In Expo's GitHub build settings, set **Base directory** to `apps/mobile`; leaving it as `/` makes EAS read the repository root instead of the Expo app. The build setup generates a compatible lockfile on the EAS build server.
+
+Before the first build, link this app to your Expo project from `apps/mobile`:
+
+```bash
+pnpm dlx eas-cli@latest init
+```
+
+This writes the real EAS project ID into `apps/mobile/app.json`. Then connect that Expo project to this GitHub repository and choose `apps/mobile` as its Base directory. Do not use a placeholder project ID.
 
 ---
 
