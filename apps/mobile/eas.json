@@ -5,11 +5,13 @@
   },
   "build": {
     "preview": {
+      "pnpm": "12.9.1",
       "android": {
         "buildType": "apk"
       }
     },
     "production": {
+      "pnpm": "12.9.1",
       "android": {
         "buildType": "apk"
       }

@@ -45,5 +45,3 @@ web-build/
 
 # Testing
 coverage/
-
-pnpm-lock.yaml

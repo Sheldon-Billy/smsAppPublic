@@ -114,7 +114,7 @@ cd apps/mobile
 pnpm exec eas build --platform android --profile production
 ```
 
-This is a pnpm monorepo, so EAS commands must run from `apps/mobile` (the Expo app root). In Expo's GitHub build settings, set **Base directory** to `apps/mobile`; leaving it as `/` makes EAS read the repository root instead of the Expo app. The build setup generates a compatible lockfile on the EAS build server.
+This is a pnpm monorepo, so EAS commands must run from `apps/mobile` (the Expo app root). In Expo's GitHub build settings, set **Base directory** to `apps/mobile`; leaving it as `/` makes EAS read the repository root instead of the Expo app. The committed root `pnpm-lock.yaml` makes EAS install the workspace with pnpm.
 
 Before the first build, link this app to your Expo project from `apps/mobile`:
 
