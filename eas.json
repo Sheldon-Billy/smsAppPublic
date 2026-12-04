@@ -1,8 +1,7 @@
 {
   "cli": {
     "version": ">= 10.0.0",
-    "appVersionSource": "local",
-    "packageManager": "pnpm"
+    "appVersionSource": "local"
   },
   "build": {
     "preview": {
