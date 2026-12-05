@@ -44,7 +44,7 @@ interface AppState {
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
-  theme: 'system',
+  theme: 'dark',
   dailyLimitCents: 15000000,
   initialBalanceCents: INITIAL_BALANCE_CENTS,
   fees: DEFAULT_FEES,
@@ -176,6 +176,9 @@ export const useAppStore = create<AppState>()(
         settings: state.settings,
       }),
       onRehydrateStorage: () => (state) => {
+        if (state?.settings.theme === 'system') {
+          state.updateSettings({ theme: 'dark' });
+        }
         state?.setHydrated();
       },
     }

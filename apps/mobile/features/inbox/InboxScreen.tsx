@@ -33,6 +33,7 @@ function Avatar({ initials, color }: { initials: string; color: string }) {
 
 function ConversationItem({ item }: { item: Conversation }) {
   const hasUnread = item.unreadCount > 0;
+  const dark = useColorScheme() === 'dark';
 
   const handlePress = () => {
     useAppStore.getState().setActiveConversation(item.id);
@@ -43,28 +44,28 @@ function ConversationItem({ item }: { item: Conversation }) {
     <TouchableOpacity
       onPress={handlePress}
       activeOpacity={0.7}
-      className="flex-row items-center px-4 py-3 gap-3 bg-white dark:bg-[#121212]"
+      style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, gap: 12, backgroundColor: dark ? '#121212' : '#ffffff', minHeight: 76 }}
     >
-      <Avatar initials={item.avatarInitials} color={item.avatarColor} />
+      <View style={{ flexShrink: 0 }}><Avatar initials={item.avatarInitials} color={item.avatarColor} /></View>
 
-      <View className="flex-1 min-w-0">
+      <View style={{ flex: 1, minWidth: 0 }}>
         {/* Name + time */}
-        <View className="flex-row items-baseline justify-between mb-0.5">
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 3 }}>
           <Text
-            className={`text-[15px] flex-1 mr-2 leading-tight ${hasUnread ? 'font-semibold text-gray-900 dark:text-white' : 'font-normal text-gray-800 dark:text-gray-200'}`}
+            style={{ flex: 1, minWidth: 0, marginRight: 8, fontSize: 15, lineHeight: 19, fontWeight: hasUnread ? '600' : '400', color: dark ? (hasUnread ? '#ffffff' : '#e5e7eb') : (hasUnread ? '#111827' : '#1f2937') }}
             numberOfLines={1}
           >
             {item.senderName}
           </Text>
-          <Text className={`text-xs flex-shrink-0 ${hasUnread ? 'text-[#16a34a] font-medium' : 'text-gray-400 dark:text-gray-500'}`}>
+          <Text style={{ flexShrink: 0, fontSize: 12, fontWeight: hasUnread ? '500' : '400', color: hasUnread ? '#16a34a' : (dark ? '#6b7280' : '#9ca3af') }} numberOfLines={1}>
             {formatConversationTimestamp(item.lastMessageTimestamp)}
           </Text>
         </View>
 
         {/* Preview + badge */}
-        <View className="flex-row items-center justify-between">
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text
-            className={`text-[13px] flex-1 mr-2 leading-snug ${hasUnread ? 'text-gray-700 dark:text-gray-300' : 'text-gray-400 dark:text-gray-500'}`}
+            style={{ flex: 1, minWidth: 0, marginRight: 8, fontSize: 13, lineHeight: 18, color: hasUnread ? (dark ? '#d1d5db' : '#374151') : (dark ? '#6b7280' : '#9ca3af') }}
             numberOfLines={1}
           >
             {item.lastMessagePreview}
@@ -160,6 +161,8 @@ export function InboxScreen() {
           </View>
         )}
         showsVerticalScrollIndicator={false}
+        style={{ flex: 1 }}
+        removeClippedSubviews={false}
         contentContainerStyle={{ flexGrow: 1 }}
       />
     </SafeAreaView>

@@ -68,7 +68,7 @@ export function SettingsScreen() {
                 key={value}
                 onPress={() => updateSettings({ theme: value })}
                 style={[s.themeBtn, {
-                  backgroundColor: active ? '#f0fdf4' : c.surface,
+                  backgroundColor: active ? (dark ? '#163526' : '#f0fdf4') : c.surface,
                   borderColor: active ? '#16a34a' : c.sep,
                 }]}
                 activeOpacity={0.7}

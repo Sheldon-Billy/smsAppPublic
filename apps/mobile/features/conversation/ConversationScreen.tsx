@@ -87,9 +87,9 @@ function DateSep({ isoDate }: { isoDate: string }) {
 
 // ─── Message bubble ───────────────────────────────────────────────────────────
 
-function MessageBubble({ message, onDelete }: { message: Message; onDelete: (id: string) => void }) {
+function MessageBubble({ message, onDelete, isWallet }: { message: Message; onDelete: (id: string) => void; isWallet: boolean }) {
   const c = useColors();
-  const isIncoming = message.isIncoming;
+  const isIncoming = message.isIncoming || isWallet;
 
   let hours = new Date(message.timestamp).getHours();
   const mins = String(new Date(message.timestamp).getMinutes()).padStart(2, '0');
@@ -176,7 +176,7 @@ function TxForm({
     onSubmit(input);
   };
 
-  const F = ({ label, fkey, placeholder, kb = 'default' as TextInput['props']['keyboardType'] }) => (
+  const renderField = (label: string, fkey: string, placeholder: string, kb: TextInput['props']['keyboardType'] = 'default') => (
     <View style={{ marginBottom: 12 }}>
       <Text style={[styles.fieldLabel, { color: c.subtext }]}>{label}</Text>
       <TextInput
@@ -225,24 +225,24 @@ function TxForm({
         </View>
 
         {type === 'send_money' && (<>
-          <F label="Recipient Name"  fkey="rn" placeholder="e.g. JOHN KAMAU" />
-          <F label="Phone Number"    fkey="rp" placeholder="e.g. 0712345678" kb="phone-pad" />
+          {renderField('Recipient Name', 'rn', 'e.g. JOHN KAMAU')}
+          {renderField('Phone Number', 'rp', 'e.g. 0712345678', 'phone-pad')}
         </>)}
         {type === 'pochi' && (
-          <F label="Business Name" fkey="bn" placeholder="e.g. MAMA MBOGA" />
+          {renderField('Business Name', 'bn', 'e.g. MAMA MBOGA')}
         )}
         {type === 'paybill' && (<>
-          <F label="Business Name"  fkey="bn" placeholder="e.g. KENYA POWER" />
-          <F label="Paybill Number" fkey="pb" placeholder="e.g. 888880" kb="numeric" />
-          <F label="Account Number" fkey="ac" placeholder="Your account ref" />
+          {renderField('Business Name', 'bn', 'e.g. KENYA POWER')}
+          {renderField('Paybill Number', 'pb', 'e.g. 888880', 'numeric')}
+          {renderField('Account Number', 'ac', 'Your account ref')}
         </>)}
         {type === 'buy_goods' && (<>
-          <F label="Merchant Name" fkey="mn" placeholder="e.g. NAIVAS SUPERMARKET" />
-          <F label="Till Number"   fkey="tn" placeholder="e.g. 123456" kb="numeric" />
+          {renderField('Merchant Name', 'mn', 'e.g. NAIVAS SUPERMARKET')}
+          {renderField('Till Number', 'tn', 'e.g. 123456', 'numeric')}
         </>)}
         {(type === 'receive_money' || type === 'update_balance') && (<>
-          <F label="Sender Name"  fkey="sn" placeholder="e.g. SAMUEL MWAMBA" />
-          <F label="Sender Phone" fkey="sp" placeholder="e.g. 0703123456" kb="phone-pad" />
+          {renderField('Sender Name', 'sn', 'e.g. SAMUEL MWAMBA')}
+          {renderField('Sender Phone', 'sp', 'e.g. 0703123456', 'phone-pad')}
         </>)}
 
         {/* Summary */}
@@ -384,7 +384,7 @@ export function ConversationScreen() {
         renderItem={({ item }) =>
           item.kind === 'sep'
             ? <DateSep isoDate={item.date} />
-            : <MessageBubble message={item.data} onDelete={deleteMessage} />
+            : <MessageBubble message={item.data} onDelete={deleteMessage} isWallet={isWallet} />
         }
         contentContainerStyle={{ padding: 12, paddingBottom: 8, flexGrow: 1, backgroundColor: c.bg }}
         showsVerticalScrollIndicator={false}

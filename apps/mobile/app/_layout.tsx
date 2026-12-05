@@ -4,7 +4,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useAppStore } from '../store';
-import { useColorScheme } from 'react-native';
+import { Appearance, useColorScheme } from 'react-native';
 
 export default function RootLayout() {
   const { seedIfEmpty, isHydrated, settings } = useAppStore();
@@ -15,6 +15,10 @@ export default function RootLayout() {
       seedIfEmpty();
     }
   }, [isHydrated, seedIfEmpty]);
+
+  useEffect(() => {
+    Appearance.setColorScheme(settings.theme === 'system' ? null : settings.theme);
+  }, [settings.theme]);
 
   const isDark =
     settings.theme === 'dark' ||
