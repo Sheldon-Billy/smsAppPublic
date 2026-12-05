@@ -29,6 +29,7 @@ interface AppState {
   activeConversationId: string | null;
   searchQuery: string;
   isHydrated: boolean;
+  sampleDataVersion: number;
 
   seedIfEmpty: () => void;
   setHydrated: () => void;
@@ -52,15 +53,12 @@ const DEFAULT_SETTINGS: AppSettings = {
 
 const sampleNow = Date.now();
 const MOBILE_EXTRA_CONVERSATIONS: Conversation[] = [
-  { id: 'conv_auntie_grace', senderId: 'sender_auntie_grace', senderName: 'Auntie Grace', senderPhone: '0720 555 014', avatarColor: '#9333ea', avatarInitials: 'AG', isPinned: false, isWallet: false, lastMessagePreview: 'Asante sana mwanangu, Mungu akubariki.', lastMessageTimestamp: new Date(sampleNow - 4 * 60_000).toISOString(), unreadCount: 1 },
   { id: 'conv_david', senderId: 'sender_david', senderName: 'David', senderPhone: '0718 222 903', avatarColor: '#0891b2', avatarInitials: 'D', isPinned: false, isWallet: false, lastMessagePreview: 'Nitumie location nikifika karibu.', lastMessageTimestamp: new Date(sampleNow - 12 * 60_000).toISOString(), unreadCount: 0 },
   { id: 'conv_kplc', senderId: 'sender_kplc', senderName: 'Kenya Power', senderPhone: undefined, avatarColor: '#ca8a04', avatarInitials: 'KP', isPinned: false, isWallet: false, lastMessagePreview: 'Planned maintenance in your area tomorrow, 9 AM–1 PM.', lastMessageTimestamp: new Date(sampleNow - 35 * 60_000).toISOString(), unreadCount: 0 },
 ];
 const MOBILE_EXTRA_MESSAGES: Message[] = [
   { id: 'msg_brian_extra_1', conversationId: 'conv_brian', body: 'Niko kwa stage sasa, nitakupigia nikifika.', timestamp: new Date(sampleNow - 18 * 60_000).toISOString(), isIncoming: true, isRead: true },
   { id: 'msg_mom_extra_1', conversationId: 'conv_mom', body: 'Nikipitia soko nikuletee matunda?', timestamp: new Date(sampleNow - 9 * 60_000).toISOString(), isIncoming: true, isRead: true },
-  { id: 'msg_auntie_grace_1', conversationId: 'conv_auntie_grace', body: 'Habari mwanangu, nilipokea pesa ulizotuma. Asante sana!', timestamp: new Date(sampleNow - 6 * 60_000).toISOString(), isIncoming: true, isRead: false },
-  { id: 'msg_auntie_grace_2', conversationId: 'conv_auntie_grace', body: 'Asante sana mwanangu, Mungu akubariki.', timestamp: new Date(sampleNow - 4 * 60_000).toISOString(), isIncoming: true, isRead: false },
   { id: 'msg_david_1', conversationId: 'conv_david', body: 'Tuko bado on for lunch leo?', timestamp: new Date(sampleNow - 16 * 60_000).toISOString(), isIncoming: true, isRead: true },
   { id: 'msg_david_2', conversationId: 'conv_david', body: 'Ndio, saa moja hivi iko sawa.', timestamp: new Date(sampleNow - 14 * 60_000).toISOString(), isIncoming: false, isRead: true },
   { id: 'msg_david_3', conversationId: 'conv_david', body: 'Nitumie location nikifika karibu.', timestamp: new Date(sampleNow - 12 * 60_000).toISOString(), isIncoming: true, isRead: true },
@@ -80,17 +78,34 @@ export const useAppStore = create<AppState>()(
       activeConversationId: null,
       searchQuery: '',
       isHydrated: false,
+      sampleDataVersion: 0,
 
       setHydrated: () => set({ isHydrated: true }),
 
       seedIfEmpty: () => {
         set((state) => {
-          const seededConversations = state.conversations.length === 0
-            ? [...SEED_CONVERSATIONS, ...MOBILE_EXTRA_CONVERSATIONS]
-            : [...state.conversations, ...MOBILE_EXTRA_CONVERSATIONS.filter(extra => !state.conversations.some(c => c.id === extra.id))];
-          const seededMessages = state.messages.length === 0
+          const isFreshInstall = state.conversations.length === 0;
+          const knownConversations = [...SEED_CONVERSATIONS, ...MOBILE_EXTRA_CONVERSATIONS];
+          const existingConversations = state.conversations
+            .filter(conversation => conversation.id !== 'conv_auntie_grace')
+            .map(conversation => {
+              const known = knownConversations.find(item => item.id === conversation.id);
+              return {
+                ...conversation,
+                senderName: conversation.senderName?.trim() || known?.senderName || conversation.senderId,
+                avatarInitials: conversation.avatarInitials?.trim() || known?.avatarInitials || conversation.senderId.slice(0, 2).toUpperCase(),
+              };
+            });
+          const seededConversations = isFreshInstall
+            ? knownConversations
+            : [...existingConversations, ...MOBILE_EXTRA_CONVERSATIONS.filter(extra => !existingConversations.some(c => c.id === extra.id))];
+          const keepSampleMessages = state.sampleDataVersion < 1;
+          const existingMessages = state.messages.filter(message => message.conversationId !== 'conv_auntie_grace');
+          const seededMessages = isFreshInstall
             ? [...SEED_MESSAGES, ...MOBILE_EXTRA_MESSAGES]
-            : [...state.messages, ...MOBILE_EXTRA_MESSAGES.filter(extra => !state.messages.some(m => m.id === extra.id))];
+            : keepSampleMessages
+              ? [...existingMessages, ...MOBILE_EXTRA_MESSAGES.filter(extra => !existingMessages.some(m => m.id === extra.id))]
+              : existingMessages;
           const latestByConversation = new Map<string, Message>();
           for (const message of seededMessages) {
             const previous = latestByConversation.get(message.conversationId);
@@ -105,6 +120,7 @@ export const useAppStore = create<AppState>()(
             }),
             messages: seededMessages,
             balanceCents: state.conversations.length === 0 ? INITIAL_BALANCE_CENTS : state.balanceCents,
+            sampleDataVersion: 1,
           };
         });
       },
@@ -144,7 +160,24 @@ export const useAppStore = create<AppState>()(
       },
 
       deleteMessage: (id) =>
-        set((state) => ({ messages: state.messages.filter((m) => m.id !== id) })),
+        set((state) => {
+          const messages = state.messages.filter((message) => message.id !== id);
+          const deleted = state.messages.find((message) => message.id === id);
+          return {
+            messages,
+            conversations: deleted
+              ? state.conversations.map(conversation => {
+                  if (conversation.id !== deleted.conversationId) return conversation;
+                  const latest = messages
+                    .filter(message => message.conversationId === conversation.id)
+                    .sort((a, b) => b.timestamp.localeCompare(a.timestamp))[0];
+                  return latest
+                    ? { ...conversation, lastMessagePreview: latest.body.split('\n')[0].slice(0, 80), lastMessageTimestamp: latest.timestamp }
+                    : { ...conversation, lastMessagePreview: '', lastMessageTimestamp: new Date(0).toISOString() };
+                })
+              : state.conversations,
+          };
+        }),
 
       setSearchQuery: (q) => set({ searchQuery: q }),
 
@@ -195,6 +228,7 @@ export const useAppStore = create<AppState>()(
           settings: DEFAULT_SETTINGS,
           activeConversationId: null,
           searchQuery: '',
+          sampleDataVersion: 0,
         }),
     }),
     {
@@ -206,6 +240,7 @@ export const useAppStore = create<AppState>()(
         transactions: state.transactions,
         balanceCents: state.balanceCents,
         settings: state.settings,
+        sampleDataVersion: state.sampleDataVersion,
       }),
       onRehydrateStorage: () => (state) => {
         if (state?.settings.theme === 'system') {

@@ -12,7 +12,22 @@ import { router } from 'expo-router';
 import { Settings, Search, X, MessageSquare } from 'lucide-react-native';
 import { useAppStore, selectFilteredConversations } from '../../store';
 import type { Conversation } from '@sms-app/core';
-import { formatConversationTimestamp } from '@sms-app/core';
+
+function formatInboxTimestamp(timestamp: string): string {
+  const date = new Date(timestamp);
+  const now = new Date();
+  const dateKey = (value: Date) => `${value.getFullYear()}-${value.getMonth()}-${value.getDate()}`;
+  if (dateKey(date) === dateKey(now)) {
+    return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (dateKey(date) === dateKey(yesterday)) return 'Yesterday';
+  if (now.getTime() - date.getTime() < 6 * 24 * 60 * 60 * 1000) {
+    return date.toLocaleDateString([], { weekday: 'short' });
+  }
+  return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+}
 
 // ─── Avatar ───────────────────────────────────────────────────────────────────
 
@@ -57,8 +72,8 @@ function ConversationItem({ item }: { item: Conversation }) {
           >
             {item.senderName}
           </Text>
-          <Text style={{ flexShrink: 0, fontSize: 12, fontWeight: hasUnread ? '500' : '400', color: hasUnread ? '#16a34a' : (dark ? '#6b7280' : '#9ca3af') }} numberOfLines={1}>
-            {formatConversationTimestamp(item.lastMessageTimestamp)}
+          <Text style={{ flexShrink: 0, maxWidth: 76, fontSize: 12, fontWeight: hasUnread ? '500' : '400', color: hasUnread ? '#16a34a' : (dark ? '#6b7280' : '#9ca3af'), textAlign: 'right' }} numberOfLines={1}>
+            {formatInboxTimestamp(item.lastMessageTimestamp)}
           </Text>
         </View>
 
