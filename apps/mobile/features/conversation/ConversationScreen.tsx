@@ -12,6 +12,7 @@ import {
   Platform,
   Alert,
   Pressable,
+  Linking,
   StyleSheet,
   Share,
 } from 'react-native';
@@ -29,6 +30,7 @@ import {
   PlusCircle,
   X,
   ChevronRight,
+  Send,
 } from 'lucide-react-native';
 import { useAppStore, selectConversationMessages } from '../../store';
 import type { TransactionType, TransactionInput, Message } from '@sms-app/core';
@@ -97,6 +99,31 @@ function MessageBubble({ message, onDelete, isWallet }: { message: Message; onDe
   hours = hours % 12 || 12;
   const time = `${hours}:${mins} ${ampm}`;
 
+  const renderBody = () => {
+    const pattern = /https?:\/\/[^\s]+|(?:\+?254|0)[\d*]{6,}/g;
+    const parts: React.ReactNode[] = [];
+    let cursor = 0;
+    let match: RegExpExecArray | null;
+    while ((match = pattern.exec(message.body)) !== null) {
+      if (match.index > cursor) parts.push(message.body.slice(cursor, match.index));
+      const value = match[0];
+      const isUrl = value.startsWith('http');
+      const cleanUrl = isUrl ? value.replace(/[),.;!?]+$/, '') : value;
+      const trailing = value.slice(cleanUrl.length);
+      parts.push(
+        <Text
+          key={`${match.index}-${value}`}
+          style={{ color: isIncoming ? '#60a5fa' : '#2563eb', textDecorationLine: 'underline' }}
+          onPress={isUrl ? () => Linking.openURL(cleanUrl).catch(() => {}) : (!value.includes('*') ? () => Linking.openURL(`tel:${value}`).catch(() => {}) : undefined)}
+        >{cleanUrl}</Text>
+      );
+      if (trailing) parts.push(trailing);
+      cursor = match.index + value.length;
+    }
+    if (cursor < message.body.length) parts.push(message.body.slice(cursor));
+    return parts;
+  };
+
   const handleLongPress = () => {
     Alert.alert('Message', undefined, [
       { text: 'Share', onPress: () => Share.share({ message: message.body }) },
@@ -117,7 +144,7 @@ function MessageBubble({ message, onDelete, isWallet }: { message: Message; onDe
         ]}
       >
         <Text style={[styles.bubbleText, { color: isIncoming ? c.text : '#1a1a1a' }]}>
-          {message.body}
+          {renderBody()}
         </Text>
       </Pressable>
       <Text style={[styles.bubbleTime, { alignSelf: isIncoming ? 'flex-start' : 'flex-end' }]}>
@@ -304,6 +331,7 @@ export function ConversationScreen() {
   const [showTypeSelector, setShowTypeSelector] = useState(false);
   const [selectedType, setSelectedType] = useState<TransactionType | null>(null);
   const [showHistory, setShowHistory] = useState(false);
+  const [replyText, setReplyText] = useState('');
 
   const scrollToBottom = useCallback(() => {
     setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 150);
@@ -323,6 +351,23 @@ export function ConversationScreen() {
       Alert.alert('Transaction Failed', r.error);
     }
   }, [id, submitTransaction, scrollToBottom]);
+
+  const sendReply = () => {
+    const body = replyText.trim();
+    if (!body || !id) return;
+    useAppStore.getState().addMessage({
+      id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      conversationId: id,
+      body,
+      timestamp: new Date().toISOString(),
+      isIncoming: false,
+      isRead: true,
+    });
+    setReplyText('');
+    scrollToBottom();
+  };
+
+  const isBusinessSender = isWallet || (!conversation?.senderPhone && conversation?.senderName !== 'Work Group');
 
   if (!conversation) {
     return (
@@ -401,6 +446,29 @@ export function ConversationScreen() {
           </TouchableOpacity>
         </View>
       )}
+
+      {isBusinessSender ? (
+        <View style={{ flexDirection: 'row', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: c.surface, borderTopWidth: 1, borderTopColor: c.border }}>
+          <Text style={{ color: c.subtext, fontSize: 12, textAlign: 'center' }}>
+            Sender can't accept replies. Contact them directly.{' '}
+            <Text style={{ color: '#60a5fa', textDecorationLine: 'underline' }} onPress={() => Alert.alert('Contact sender', 'This sender does not accept replies. Use the contact details provided in their message.')}>Learn more</Text>
+          </Text>
+        </View>
+      ) : !isWallet ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: c.surface, borderTopWidth: 1, borderTopColor: c.border }}>
+          <TextInput
+            value={replyText}
+            onChangeText={setReplyText}
+            placeholder="Text message"
+            placeholderTextColor={c.subtext}
+            multiline
+            style={{ flex: 1, maxHeight: 100, minHeight: 42, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 10, color: c.text, backgroundColor: c.elevated, fontSize: 14 }}
+          />
+          <TouchableOpacity onPress={sendReply} disabled={!replyText.trim()} style={{ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: replyText.trim() ? '#16a34a' : c.elevated }} accessibilityLabel="Send message">
+            <Send size={18} color={replyText.trim() ? '#ffffff' : c.subtext} />
+          </TouchableOpacity>
+        </View>
+      ) : null}
 
       {/* Type selector modal */}
       <Modal visible={showTypeSelector && !selectedType} animationType="slide" transparent onRequestClose={() => setShowTypeSelector(false)}>
