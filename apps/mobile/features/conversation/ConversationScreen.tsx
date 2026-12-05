@@ -228,9 +228,7 @@ function TxForm({
           {renderField('Recipient Name', 'rn', 'e.g. JOHN KAMAU')}
           {renderField('Phone Number', 'rp', 'e.g. 0712345678', 'phone-pad')}
         </>)}
-        {type === 'pochi' && (
-          {renderField('Business Name', 'bn', 'e.g. MAMA MBOGA')}
-        )}
+        {type === 'pochi' && renderField('Business Name', 'bn', 'e.g. MAMA MBOGA')}
         {type === 'paybill' && (<>
           {renderField('Business Name', 'bn', 'e.g. KENYA POWER')}
           {renderField('Paybill Number', 'pb', 'e.g. 888880', 'numeric')}
