@@ -2,7 +2,7 @@
   "expo": {
     "owner": "sheldon0723",
     "name": "SMS Messages",
-    "slug": "sms-messages",
+    "slug": "sms",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
