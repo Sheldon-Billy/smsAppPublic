@@ -49,6 +49,11 @@ function Avatar({ initials, color }: { initials: string; color: string }) {
 function ConversationItem({ item }: { item: Conversation }) {
   const hasUnread = item.unreadCount > 0;
   const dark = useColorScheme() === 'dark';
+  const latestMessage = useAppStore(state => state.messages.reduce((latest, message) =>
+    message.conversationId === item.id && (!latest || message.timestamp > latest.timestamp)
+      ? message
+      : latest,
+  undefined as (typeof state.messages)[number] | undefined));
 
   const handlePress = () => {
     useAppStore.getState().setActiveConversation(item.id);
@@ -73,7 +78,7 @@ function ConversationItem({ item }: { item: Conversation }) {
             {item.senderName}
           </Text>
           <Text style={{ flexShrink: 0, maxWidth: 76, fontSize: 12, fontWeight: hasUnread ? '500' : '400', color: hasUnread ? '#16a34a' : (dark ? '#6b7280' : '#9ca3af'), textAlign: 'right' }} numberOfLines={1}>
-            {formatInboxTimestamp(item.lastMessageTimestamp)}
+            {formatInboxTimestamp(latestMessage?.timestamp ?? item.lastMessageTimestamp)}
           </Text>
         </View>
 
@@ -83,7 +88,7 @@ function ConversationItem({ item }: { item: Conversation }) {
             style={{ flex: 1, minWidth: 0, marginRight: 8, fontSize: 13, lineHeight: 18, color: hasUnread ? (dark ? '#d1d5db' : '#374151') : (dark ? '#6b7280' : '#9ca3af') }}
             numberOfLines={1}
           >
-            {item.lastMessagePreview}
+            {latestMessage?.body.split('\n')[0].slice(0, 80) ?? item.lastMessagePreview}
           </Text>
           {hasUnread && (
             <View className="min-w-[20px] h-[20px] rounded-full bg-[#16a34a] items-center justify-center px-1.5">

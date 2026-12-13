@@ -423,7 +423,7 @@ export function ConversationScreen() {
       {isBusinessSender ? (
         <View style={{ flexDirection: 'row', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: c.surface, borderTopWidth: 1, borderTopColor: c.border }}>
           <Text style={{ color: c.subtext, fontSize: 12, textAlign: 'center' }}>
-            {isWallet ? 'Open the M-PESA menu to send money or update your balance. ' : "Sender can't accept replies. Contact them directly. "}
+            Sender can't accept replies. Contact them directly.{' '}
             <Text style={{ color: '#60a5fa', textDecorationLine: 'underline' }} onPress={isWallet ? () => setShowTypeSelector(true) : undefined}>Learn more</Text>
           </Text>
         </View>

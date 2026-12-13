@@ -142,7 +142,7 @@ export function ConversationPane() {
 
       {isWallet && (
         <div className="flex items-center justify-center gap-1 border-t border-gray-100 bg-white px-4 py-3 text-xs text-gray-500 dark:border-[#2a2a2a] dark:bg-[#1e1e1e] dark:text-gray-400">
-          <span>Need to make an M-PESA transaction?</span>
+          <span>Sender can&apos;t accept replies. Contact them directly.</span>
           <button
             type="button"
             onClick={() => setShowTypeSelector(true)}

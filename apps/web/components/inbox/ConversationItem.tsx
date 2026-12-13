@@ -3,6 +3,7 @@
 import React from 'react';
 import type { Conversation } from '@sms-app/core';
 import { formatConversationTimestamp } from '@sms-app/core';
+import { useAppStore } from '../../store';
 import { cn } from '../ui/cn';
 
 interface ConversationItemProps {
@@ -13,6 +14,11 @@ interface ConversationItemProps {
 
 export function ConversationItem({ conversation, isActive, onClick }: ConversationItemProps) {
   const hasUnread = conversation.unreadCount > 0;
+  const latestMessage = useAppStore(state => state.messages.reduce((latest, message) =>
+    message.conversationId === conversation.id && (!latest || message.timestamp > latest.timestamp)
+      ? message
+      : latest,
+  undefined as (typeof state.messages)[number] | undefined));
 
   return (
     <button
@@ -58,7 +64,7 @@ export function ConversationItem({ conversation, isActive, onClick }: Conversati
                 : 'text-gray-400 dark:text-gray-500'
             )}
           >
-            {formatConversationTimestamp(conversation.lastMessageTimestamp)}
+            {formatConversationTimestamp(latestMessage?.timestamp ?? conversation.lastMessageTimestamp)}
           </span>
         </div>
 
@@ -72,7 +78,7 @@ export function ConversationItem({ conversation, isActive, onClick }: Conversati
                 : 'text-gray-400 dark:text-gray-500'
             )}
           >
-            {conversation.lastMessagePreview}
+            {latestMessage?.body.split('\n')[0].slice(0, 80) ?? conversation.lastMessagePreview}
           </p>
           {hasUnread && (
             <span className="flex-shrink-0 min-w-[20px] h-[20px] rounded-full bg-[#1a73e8] dark:bg-[#16a34a] text-white text-[11px] font-semibold flex items-center justify-center px-1.5">
