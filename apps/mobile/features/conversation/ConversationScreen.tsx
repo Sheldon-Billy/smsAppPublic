@@ -20,14 +20,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
   ArrowLeft,
-  Plus,
-  History,
-  ArrowUpRight,
-  ArrowDownLeft,
   Store,
   Receipt,
   ShoppingCart,
-  PlusCircle,
   X,
   ChevronRight,
   Send,
@@ -36,7 +31,6 @@ import { useAppStore, selectConversationMessages } from '../../store';
 import type { TransactionType, TransactionInput, Message } from '@sms-app/core';
 import {
   formatKES,
-  formatMpesaDateTime,
   formatDateSeparator,
   TRANSACTION_LABELS,
   parseAmountToCents,
@@ -317,7 +311,6 @@ export function ConversationScreen() {
 
   const conversations = useAppStore(s => s.conversations);
   const balanceCents = useAppStore(s => s.balanceCents);
-  const transactions = useAppStore(s => s.transactions);
   const settings = useAppStore(s => s.settings);
   const deleteMessage = useAppStore(s => s.deleteMessage);
   const submitTransaction = useAppStore(s => s.submitTransaction);
@@ -325,12 +318,10 @@ export function ConversationScreen() {
   const messages = useAppStore(id ? selectConversationMessages(id) : () => []);
   const conversation = conversations.find(cv => cv.id === id) ?? null;
   const isWallet = conversation?.isWallet ?? false;
-  const walletTxns = transactions.filter(t => t.conversationId === id);
 
   const flatListRef = useRef<FlatList>(null);
   const [showTypeSelector, setShowTypeSelector] = useState(false);
   const [selectedType, setSelectedType] = useState<TransactionType | null>(null);
-  const [showHistory, setShowHistory] = useState(false);
   const [replyText, setReplyText] = useState('');
 
   const scrollToBottom = useCallback(() => {
@@ -412,11 +403,6 @@ export function ConversationScreen() {
           ) : null}
         </View>
 
-        {isWallet && (
-          <TouchableOpacity onPress={() => setShowHistory(true)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={{ padding: 8 }}>
-            <History size={20} color={c.subtext} />
-          </TouchableOpacity>
-        )}
       </View>
 
       {/* Messages */}
@@ -434,24 +420,11 @@ export function ConversationScreen() {
         onLayout={scrollToBottom}
       />
 
-      {/* FAB */}
-      {isWallet && (
-        <View style={[styles.fabRow, { backgroundColor: c.bg }]}>
-          <TouchableOpacity
-            onPress={() => setShowTypeSelector(true)}
-            style={styles.fab}
-            activeOpacity={0.8}
-          >
-            <Plus size={28} color="white" />
-          </TouchableOpacity>
-        </View>
-      )}
-
       {isBusinessSender ? (
         <View style={{ flexDirection: 'row', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: c.surface, borderTopWidth: 1, borderTopColor: c.border }}>
           <Text style={{ color: c.subtext, fontSize: 12, textAlign: 'center' }}>
-            Sender can't accept replies. Contact them directly.{' '}
-            <Text style={{ color: '#60a5fa', textDecorationLine: 'underline' }} onPress={() => Alert.alert('Contact sender', 'This sender does not accept replies. Use the contact details provided in their message.')}>Learn more</Text>
+            {isWallet ? 'Open the M-PESA menu to send money or update your balance. ' : "Sender can't accept replies. Contact them directly. "}
+            <Text style={{ color: '#60a5fa', textDecorationLine: 'underline' }} onPress={isWallet ? () => setShowTypeSelector(true) : undefined}>Learn more</Text>
           </Text>
         </View>
       ) : !isWallet ? (
@@ -522,54 +495,6 @@ export function ConversationScreen() {
         </View>
       </Modal>
 
-      {/* History modal */}
-      <Modal visible={showHistory} animationType="slide" transparent onRequestClose={() => setShowHistory(false)}>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalSheet, { backgroundColor: c.surface, maxHeight: '90%' }]}>
-            <View style={[styles.handle, { backgroundColor: c.separator }]} />
-            <View style={[styles.modalHeader, { borderBottomColor: c.border }]}>
-              <Text style={[styles.modalTitle, { color: c.text }]}>M-PESA History</Text>
-              <TouchableOpacity onPress={() => setShowHistory(false)}>
-                <X size={20} color={c.subtext} />
-              </TouchableOpacity>
-            </View>
-            <ScrollView showsVerticalScrollIndicator={false}>
-              {walletTxns.length === 0 ? (
-                <View style={{ alignItems: 'center', paddingVertical: 40 }}>
-                  <Text style={{ color: c.subtext, fontSize: 14 }}>No transactions yet</Text>
-                </View>
-              ) : (
-                [...walletTxns]
-                  .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
-                  .map(tx => {
-                    const isCredit = tx.type === 'receive_money' || tx.type === 'update_balance';
-                    const party = tx.recipientName ?? tx.senderName ?? tx.businessName ?? tx.merchantName ?? '—';
-                    return (
-                      <View key={tx.id} style={[styles.histRow, { borderBottomColor: c.border }]}>
-                        <View style={[styles.histIcon, { backgroundColor: isCredit ? '#16a34a20' : '#dc262620' }]}>
-                          {isCredit
-                            ? <ArrowDownLeft size={15} color="#16a34a" />
-                            : <ArrowUpRight size={15} color="#dc2626" />}
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={{ color: c.text, fontSize: 12, fontWeight: '600' }}>{TRANSACTION_LABELS[tx.type]}</Text>
-                          <Text style={{ color: c.subtext, fontSize: 11 }} numberOfLines={1}>{party}</Text>
-                          <Text style={{ color: c.subtext, fontSize: 10 }}>{formatMpesaDateTime(tx.timestamp)}</Text>
-                        </View>
-                        <View style={{ alignItems: 'flex-end' }}>
-                          <Text style={{ color: isCredit ? '#16a34a' : '#dc2626', fontSize: 13, fontWeight: '700' }}>
-                            {isCredit ? '+' : '-'}{formatKES(tx.amountCents)}
-                          </Text>
-                          <Text style={{ color: c.subtext, fontSize: 10 }}>bal {formatKES(tx.balanceAfter)}</Text>
-                        </View>
-                      </View>
-                    );
-                  })
-              )}
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
     </SafeAreaView>
   );
 }
@@ -590,8 +515,6 @@ const styles = StyleSheet.create({
   bubble: { maxWidth: '85%', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18 },
   bubbleText: { fontSize: 13.5, lineHeight: 20 },
   bubbleTime: { fontSize: 10, color: '#9ca3af', marginTop: 2, paddingHorizontal: 4 },
-  fabRow: { paddingHorizontal: 16, paddingBottom: 16, paddingTop: 8, flexDirection: 'row', justifyContent: 'flex-end' },
-  fab: { width: 56, height: 56, borderRadius: 28, backgroundColor: '#16a34a', alignItems: 'center', justifyContent: 'center', elevation: 6, shadowColor: '#16a34a', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.3, shadowRadius: 6 },
   modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },
   modalSheet: { borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 20, paddingBottom: 32 },
   handle: { width: 36, height: 4, borderRadius: 2, alignSelf: 'center', marginTop: 10, marginBottom: 4 },
@@ -609,6 +532,4 @@ const styles = StyleSheet.create({
   summary: { borderRadius: 12, padding: 14, marginBottom: 12 },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
   btn: { paddingVertical: 13, borderRadius: 12, alignItems: 'center' },
-  histRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: 1 },
-  histIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
 });

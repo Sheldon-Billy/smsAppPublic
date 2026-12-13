@@ -13,9 +13,6 @@ interface MessageCardProps {
 
 export function MessageCard({ message, isWallet = false, onDelete }: MessageCardProps) {
   const [showActions, setShowActions] = useState(false);
-
-  // Wallet/automated messages are always shown as incoming (from sender)
-  // so they always appear on the left with no outgoing bubble style
   const isIncoming = message.isIncoming || isWallet;
 
   const time = new Date(message.timestamp).toLocaleTimeString('en-KE', {
@@ -59,12 +56,10 @@ export function MessageCard({ message, isWallet = false, onDelete }: MessageCard
         {/* Quick actions popup */}
         {showActions && (
           <>
-            <div
-              className={cn(
-                'absolute z-20 flex items-center bg-white dark:bg-[#2a2a2a] border border-gray-200 dark:border-[#3a3a3a] shadow-xl rounded-2xl px-1 py-1 gap-0.5',
-                isIncoming ? 'left-0 bottom-full mb-1' : 'right-0 bottom-full mb-1'
-              )}
-            >
+            <div className={cn(
+              'absolute z-20 flex items-center bg-white dark:bg-[#2a2a2a] border border-gray-200 dark:border-[#3a3a3a] shadow-xl rounded-2xl px-1 py-1 gap-0.5',
+              isIncoming ? 'left-0 bottom-full mb-1' : 'right-0 bottom-full mb-1'
+            )}>
               <button
                 onClick={handleCopy}
                 className="flex items-center gap-1.5 px-3 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#3a3a3a] rounded-xl transition-colors"

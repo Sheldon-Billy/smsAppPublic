@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { ArrowLeft, Plus } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import {
   useAppStore,
   selectConversationMessages,
@@ -13,10 +13,8 @@ import { Modal } from '../../components/ui/Modal';
 import { TransactionTypeSelector } from '../../components/wallet/TransactionTypeSelector';
 import { TransactionForm } from '../../components/wallet/TransactionForm';
 import { ToastContainer } from '../../components/ui/Toast';
-import { TransactionHistoryPane } from '../wallet/TransactionHistoryPane';
 import type { TransactionType, TransactionInput } from '@sms-app/core';
 import { isSameDay } from '@sms-app/core';
-import { cn } from '../../components/ui/cn';
 
 interface ToastItem { id: string; message: string; type: 'success' | 'error'; }
 
@@ -78,7 +76,7 @@ export function ConversationPane() {
     [activeId, submitTransaction, addToast]
   );
 
-  // ── Empty state (no conversation selected) ───────────────────────────────
+  // ── Empty state ───────────────────────────────────────────────────────────
   if (!conversation) {
     return (
       <div className="flex flex-col items-center justify-center h-full bg-[#f5f5f5] dark:bg-[#121212] gap-3">
@@ -121,7 +119,6 @@ export function ConversationPane() {
             </p>
           )}
         </div>
-
       </div>
 
       {/* ── Messages ─────────────────────────────────────────────────────── */}
@@ -143,21 +140,15 @@ export function ConversationPane() {
         <div ref={bottomRef} />
       </div>
 
-      {/* ── M-PESA FAB ───────────────────────────────────────────────────── */}
       {isWallet && (
-        <div className="bg-[#f5f5f5] dark:bg-[#121212] px-4 pb-4 pt-2 flex justify-end">
+        <div className="flex items-center justify-center gap-1 border-t border-gray-100 bg-white px-4 py-3 text-xs text-gray-500 dark:border-[#2a2a2a] dark:bg-[#1e1e1e] dark:text-gray-400">
+          <span>Need to make an M-PESA transaction?</span>
           <button
+            type="button"
             onClick={() => setShowTypeSelector(true)}
-            className={cn(
-              'w-14 h-14 rounded-full flex items-center justify-center',
-              'bg-[#16a34a] hover:bg-[#15803d] active:bg-[#166534]',
-              'shadow-lg shadow-green-700/30',
-              'transition-all duration-150 active:scale-95'
-            )}
-            aria-label="New M-PESA transaction"
-            title="New M-PESA transaction"
+            className="font-medium text-blue-600 underline underline-offset-2 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
           >
-            <Plus size={28} color="white" />
+            Learn more
           </button>
         </div>
       )}
@@ -189,9 +180,6 @@ export function ConversationPane() {
           />
         )}
       </Modal>
-
-      {/* ── Transaction history modal ────────────────────────────────────── */}
-      {/* Accessible from settings / future entry point — hidden for now */}
 
       <ToastContainer toasts={toasts} onRemove={removeToast} />
     </div>

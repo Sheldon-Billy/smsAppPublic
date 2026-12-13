@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import '../styles/globals.css';
 import { StoreProvider } from '../providers/StoreProvider';
 import { ThemeProvider } from '../providers/ThemeProvider';
+import { PinLock } from '../components/ui/PinLock';
 
 export const metadata: Metadata = {
   title: 'SMS Messages',
@@ -33,7 +34,9 @@ export default function RootLayout({
       <body>
         <StoreProvider>
           <ThemeProvider>
-            {children}
+            <PinLock>
+              {children}
+            </PinLock>
           </ThemeProvider>
         </StoreProvider>
       </body>
